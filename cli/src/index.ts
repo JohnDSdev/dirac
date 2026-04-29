@@ -1013,6 +1013,7 @@ async function runAuth(options: {
 		React.createElement(App, {
 			view: "auth",
 			controller: ctx.controller,
+			initialAuthProvider: provider?.toLowerCase().trim(),
 			isRawModeSupported: checkRawModeSupport(),
 			onComplete: () => {
 				telemetryService.captureHostEvent("auth", "completed")

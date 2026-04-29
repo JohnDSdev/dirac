@@ -47,6 +47,7 @@ type AuthStep =
 
 interface AuthViewProps {
 	controller: any
+	initialAuthProvider?: string
 	onComplete?: () => void
 	onError?: () => void
 	onNavigateToWelcome?: () => void
@@ -145,7 +146,13 @@ const TextInput: React.FC<{
 	)
 }
 
-export const AuthView: React.FC<AuthViewProps> = ({ controller, onComplete, onError, onNavigateToWelcome }) => {
+export const AuthView: React.FC<AuthViewProps> = ({
+	controller,
+	initialAuthProvider,
+	onComplete,
+	onError,
+	onNavigateToWelcome,
+}) => {
 	const { exit } = useApp()
 	const quote = useMemo(() => getRandomQuote(), [])
 
@@ -267,18 +274,50 @@ export const AuthView: React.FC<AuthViewProps> = ({ controller, onComplete, onEr
 		}
 	}, [controller])
 
+	const startProviderAuthFlow = useCallback(
+		(providerId: string) => {
+			setSelectedProvider(providerId)
+
+			if (providerId === "openai-codex") {
+				setStep("openai_codex_auth")
+				void startOpenAiCodexAuth()
+				return
+			}
+
+			if (providerId === "github-copilot") {
+				setStep("github_copilot_auth")
+				return
+			}
+
+			if (providerId === "bedrock") {
+				setStep("bedrock")
+				return
+			}
+
+			setStep("apikey")
+		},
+		[startOpenAiCodexAuth],
+	)
+
+	useEffect(() => {
+		if (!initialAuthProvider || step !== "menu") {
+			return
+		}
+
+		startProviderAuthFlow(initialAuthProvider)
+	}, [initialAuthProvider, startProviderAuthFlow, step])
+
 	const handleMainMenuSelect = useCallback(
 		(value: string) => {
 			if (value === "exit") {
 				exit()
 				onComplete?.()
 			} else if (value === "openai_codex_auth") {
-				setStep("openai_codex_auth")
-				startOpenAiCodexAuth()
+				startProviderAuthFlow("openai-codex")
 			} else if (value === "openai_codex_device_auth") {
 				setStep("openai_codex_device_auth")
 			} else if (value === "github_copilot_auth") {
-				setStep("github_copilot_auth")
+				startProviderAuthFlow("github-copilot")
 			} else if (value === "configure_byo") {
 				setStep("provider")
 			} else if (value === "import_codex") {
@@ -289,24 +328,14 @@ export const AuthView: React.FC<AuthViewProps> = ({ controller, onComplete, onEr
 				setStep("import")
 			}
 		},
-		[exit, onComplete, startOpenAiCodexAuth],
+		[exit, onComplete, startProviderAuthFlow],
 	)
 
 	const handleProviderSelect = useCallback(
 		(value: string) => {
-			setSelectedProvider(value)
-			if (value === "openai-codex") {
-				setStep("openai_codex_auth")
-				startOpenAiCodexAuth()
-			} else if (value === "github-copilot") {
-				setStep("github_copilot_auth")
-			} else if (value === "bedrock") {
-				setStep("bedrock")
-			} else {
-				setStep("apikey")
-			}
+			startProviderAuthFlow(value)
 		},
-		[startOpenAiCodexAuth],
+		[startProviderAuthFlow],
 	)
 
 	const handleApiKeySubmit = useCallback(

@@ -46,6 +46,7 @@ interface AppProps {
 	view: ViewType
 	taskId?: string
 	controller?: any
+	initialAuthProvider?: string
 	// Output Style
 	verbose?: boolean
 	jsonOutput?: boolean
@@ -107,6 +108,7 @@ const InternalApp: React.FC<AppProps> = ({
 	verbose = false,
 	jsonOutput = false,
 	controller,
+	initialAuthProvider,
 	onComplete,
 	onError,
 	historyItems = [],
@@ -248,6 +250,7 @@ const InternalApp: React.FC<AppProps> = ({
 			content = (
 				<AuthView
 					controller={controller}
+					initialAuthProvider={initialAuthProvider}
 					onComplete={onComplete}
 					onError={onError}
 					onNavigateToWelcome={handleNavigateToWelcome}

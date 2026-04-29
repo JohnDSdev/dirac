@@ -226,6 +226,8 @@ export class DiracAgent implements acp.Agent {
 					id: "openai-codex-oauth",
 					name: "Sign in with ChatGPT",
 					description: "Authenticate with your ChatGPT Plus/Pro/Team subscription",
+					type: "terminal",
+					args: ["auth", "--provider", "openai-codex"],
 				},
 			],
 		}
