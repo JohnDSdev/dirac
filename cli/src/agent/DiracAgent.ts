@@ -40,6 +40,7 @@ import { CLI_ONLY_COMMANDS, VSCODE_ONLY_COMMANDS } from "@shared/slashCommands"
 import { getProviderModelIdKey } from "@shared/storage/provider-keys"
 import { DiracEndpoint } from "@/config.js"
 import { Controller } from "@/core/controller"
+import { authenticateOpenAiCodex } from "@/core/controller/models/authenticateOpenAiCodex"
 import { getAvailableSlashCommands } from "@/core/controller/slash/getAvailableSlashCommands"
 import { setRuntimeHooksDir } from "@/core/storage/disk"
 import { StateManager } from "@/core/storage/StateManager"
@@ -226,8 +227,6 @@ export class DiracAgent implements acp.Agent {
 					id: "openai-codex-oauth",
 					name: "Sign in with ChatGPT",
 					description: "Authenticate with your ChatGPT Plus/Pro/Team subscription",
-					type: "terminal",
-					args: ["auth", "--provider", "openai-codex"],
 				},
 			],
 		}
@@ -973,7 +972,17 @@ export class DiracAgent implements acp.Agent {
 	}
 
 	async authenticate(params: acp.AuthenticateRequest): Promise<acp.AuthenticateResponse> {
-		throw new Error("Authentication not supported")
+		if (params.methodId !== "openai-codex-oauth") {
+			throw new Error(`Unsupported authentication method: ${params.methodId}`)
+		}
+
+		const controller = new Controller(this.ctx.extensionContext)
+		try {
+			await authenticateOpenAiCodex(controller, {})
+			return {}
+		} finally {
+			await controller.dispose()
+		}
 	}
 
 	private async emitSessionUpdate(sessionId: string, update: acp.SessionUpdate): Promise<void> {
